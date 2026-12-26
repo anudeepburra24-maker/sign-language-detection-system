@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Detection History{% endblock %}
+{% block page_heading %}Detection History{% endblock %}
+
+{% block content %}
+<div class="card-modern p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h5 class="fw-bold mb-0">Your Detection Records</h5>
+            <small class="text-muted">All webcam, image, and video detection sessions saved to your account.</small>
+        </div>
+        {% if records %}
+        <form method="POST" action="{{ url_for('clear_history') }}"
+              onsubmit="return confirm('Are you sure you want to clear all detection history?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-trash me-1"></i> Clear All History
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if records %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Recognized Signs</th>
+                        <th>Generated Sentence</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in records %}
+                    <tr>
+                        <td class="small text-muted">{{ rec.created_at }}</td>
+                        <td><span class="badge-sky">{{ rec.detection_type }}</span></td>
+                        <td class="small">
+                            {% if rec.recognized_signs %}
+                                {{ rec.recognized_signs|join(', ') }}
+                            {% else %}
+                                <span class="text-muted">None</span>
+                            {% endif %}
+                        </td>
+                        <td class="fw-semibold">{{ rec.generated_sentence or '-' }}</td>
+                        <td>
+                            <span class="badge bg-{{ 'success' if rec.status == 'Completed' else 'secondary' }}-subtle text-{{ 'success' if rec.status == 'Completed' else 'secondary' }}">
+                                {{ rec.status }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-outline-primary btn-sm view-history-btn"
+                                    data-bs-toggle="modal" data-bs-target="#historyDetailModal"
+                                    data-date="{{ rec.created_at }}"
+                                    data-type="{{ rec.detection_type }}"
+                                    data-signs="{{ rec.recognized_signs|join(', ') }}"
+                                    data-sentence="{{ rec.generated_sentence }}"
+                                    data-status="{{ rec.status }}"
+                                    data-details="{{ rec.details }}">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <form method="POST" action="{{ url_for('delete_history', record_id=rec.id) }}" class="d-inline">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete record">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-clock-history fs-1 d-block mb-2 text-info"></i>
+            <p class="mb-0">No detection history found yet.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Detail Modal -->
+<div class="modal fade" id="historyDetailModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Detection Record Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body small">
+                <p><strong>Date:</strong> <span id="modalDate"></span></p>
+                <p><strong>Type:</strong> <span id="modalType"></span></p>
+                <p><strong>Status:</strong> <span id="modalStatus"></span></p>
+                <p><strong>Recognized Signs:</strong> <span id="modalSigns"></span></p>
+                <p><strong>Generated Sentence:</strong> <span id="modalSentence" class="fw-semibold"></span></p>
+                <p class="mb-0"><strong>Notes:</strong> <span id="modalDetails"></span></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.querySelectorAll('.view-history-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.getElementById('modalDate').textContent = btn.dataset.date || '-';
+        document.getElementById('modalType').textContent = btn.dataset.type || '-';
+        document.getElementById('modalStatus').textContent = btn.dataset.status || '-';
+        document.getElementById('modalSigns').textContent = btn.dataset.signs || 'None';
+        document.getElementById('modalSentence').textContent = btn.dataset.sentence || '-';
+        document.getElementById('modalDetails').textContent = btn.dataset.details || 'N/A';
+    });
+});
+</script>
+{% endblock %}

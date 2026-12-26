@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="card-modern p-4 mb-4" style="background: linear-gradient(120deg, #e0f2fe 0%, #ffffff 70%);">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <span class="badge-sky mb-2 d-inline-block">AI Sign Language Translator</span>
+            <h3 class="fw-bold mb-1">Welcome, {{ current_user.full_name or current_user.username }}!</h3>
+            <p class="text-muted mb-0">
+                Detect hand landmarks with MediaPipe, recognize ASL gestures with our trained ML model,
+                and convert signs into readable English sentences in real time.
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+            <a href="{{ url_for('detection') }}" class="btn btn-primary-sky">
+                <i class="bi bi-camera-video me-1"></i> Start Webcam Detection
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card d-flex align-items-center gap-3">
+            <div class="stat-icon"><i class="bi bi-activity"></i></div>
+            <div>
+                <div class="text-muted small">Total Detection Sessions</div>
+                <div class="fs-3 fw-bold">{{ stats.total_sessions }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card d-flex align-items-center gap-3">
+            <div class="stat-icon"><i class="bi bi-translate"></i></div>
+            <div>
+                <div class="text-muted small">Total Recognized Signs</div>
+                <div class="fs-3 fw-bold">{{ stats.total_signs }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card d-flex align-items-center gap-3">
+            <div class="stat-icon"><i class="bi bi-cpu"></i></div>
+            <div>
+                <div class="text-muted small">ML Model Status</div>
+                <div class="fs-5 fw-bold">
+                    {% if model_loaded %}
+                        <span class="text-success">Active ({{ (model_metadata.accuracy * 100)|round(1) if model_metadata.accuracy else 'N/A' }}% Acc)</span>
+                    {% else %}
+                        <span class="text-warning">Not Trained</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Access Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card-modern card-hover p-4 h-100 d-flex flex-column">
+            <div class="stat-icon mb-3"><i class="bi bi-camera-video"></i></div>
+            <h5 class="fw-bold">Real-Time Webcam</h5>
+            <p class="text-muted small flex-grow-1">
+                Stream your webcam to detect hand landmarks live, stabilize predictions, and build full sentences.
+            </p>
+            <a href="{{ url_for('detection') }}" class="btn btn-outline-primary btn-sm mt-2">Open Webcam Mode</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-modern card-hover p-4 h-100 d-flex flex-column">
+            <div class="stat-icon mb-3"><i class="bi bi-image"></i></div>
+            <h5 class="fw-bold">Image Detection</h5>
+            <p class="text-muted small flex-grow-1">
+                Upload a JPG, JPEG, or PNG photo containing a hand gesture to visualize landmarks and predicted sign.
+            </p>
+            <a href="{{ url_for('image_detection') }}" class="btn btn-outline-primary btn-sm mt-2">Upload Image</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-modern card-hover p-4 h-100 d-flex flex-column">
+            <div class="stat-icon mb-3"><i class="bi bi-film"></i></div>
+            <h5 class="fw-bold">Video Detection</h5>
+            <p class="text-muted small flex-grow-1">
+                Upload an MP4, AVI, or MOV video to extract gestures frame by frame and combine them into text.
+            </p>
+            <a href="{{ url_for('video_detection') }}" class="btn btn-outline-primary btn-sm mt-2">Upload Video</a>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Detection History -->
+    <div class="col-lg-7">
+        <div class="card-modern p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Recent Detection History</h5>
+                <a href="{{ url_for('history') }}" class="small text-decoration-none">View All</a>
+            </div>
+            {% if stats.recent_history %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Output</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in stats.recent_history %}
+                            <tr>
+                                <td class="text-muted">{{ item.created_at }}</td>
+                                <td><span class="badge-sky">{{ item.detection_type }}</span></td>
+                                <td class="fw-semibold">{{ item.generated_sentence or '-' }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if item.status == 'Completed' else 'secondary' }}-subtle text-{{ 'success' if item.status == 'Completed' else 'secondary' }}">
+                                        {{ item.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted small mb-0">No detections recorded yet. Try Webcam, Image, or Video detection to get started!</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="col-lg-5">
+        <div class="card-modern p-4 h-100">
+            <h5 class="fw-bold mb-3">How to Use the System</h5>
+            <ol class="small text-muted ps-3 mb-0">
+                <li class="mb-2">Ensure good lighting and keep your hand clearly visible inside the camera frame.</li>
+                <li class="mb-2">Go to <strong>Real-Time Detection</strong> and click <strong>Start Detection</strong> to allow webcam access.</li>
+                <li class="mb-2">Hold a sign steady for ~1 second; stabilization will automatically append the letter to your sentence.</li>
+                <li class="mb-2">Use <strong>Space</strong>, <strong>Backspace</strong>, punctuation buttons, or <strong>Copy</strong> to edit and share your text.</li>
+                <li>Click <strong>Save to History</strong> to store your session, or test static files via <strong>Image</strong> and <strong>Video Detection</strong>.</li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}

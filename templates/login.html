@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block auth_content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-3 mb-3"
+                 style="width:54px;height:54px;background:linear-gradient(135deg,#0284c7,#0ea5e9);color:#fff;font-size:1.5rem;">
+                <i class="bi bi-hand-index-thumb"></i>
+            </div>
+            <h3 class="fw-bold mb-1">Welcome Back</h3>
+            <p class="text-muted small mb-0">Sign in to SignVision AI Detection System</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show py-2 small" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="mb-3">
+                <label class="form-label fw-medium">Username or Email</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-person"></i></span>
+                    <input type="text" name="identifier" class="form-control" value="{{ identifier or '' }}"
+                           placeholder="Enter username or email" required autofocus>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-medium">Password</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                    <input type="password" name="password" id="loginPassword" class="form-control"
+                           placeholder="Enter your password" required>
+                    <button class="btn btn-outline-secondary toggle-password" type="button" data-target="#loginPassword"
+                            aria-label="Show or hide password">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary-sky w-100 py-2 mb-3">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Log In
+            </button>
+        </form>
+
+        <div class="text-center small text-muted">
+            Don't have an account?
+            <a href="{{ url_for('register') }}" class="text-decoration-none fw-semibold">Create an account</a>
+        </div>
+        <div class="text-center small mt-2">
+            <a href="{{ url_for('about') }}" class="text-muted text-decoration-none">About this project</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

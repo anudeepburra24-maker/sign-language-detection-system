@@ -1,0 +1,29 @@
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python cache & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Environment variables & secrets
+.env
+.env.*
+*.secret
+
+# Temporary & uploaded user files
+static/uploads/*
+!static/uploads/.gitkeep
+*.log
+.DS_Store
+Thumbs.db
+
+# Exclude large training datasets not needed for runtime prediction
+# (models/trained_model.pkl and models/hand_landmarker.task remain tracked)
+data/dataset/*.csv
+data/dataset/images/
+models/trained_model.pkl

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Video Detection{% endblock %}
+{% block page_heading %}Video-Based Sign Detection{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card-modern p-4">
+            <h5 class="fw-bold mb-2">Upload Sign Language Video</h5>
+            <p class="text-muted small mb-4">Supported formats: <strong>MP4, AVI, MOV</strong> (Max 50 MB).</p>
+
+            <form method="POST" action="{{ url_for('video_detection') }}" enctype="multipart/form-data" id="videoUploadForm">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label for="videoInput" class="form-label fw-medium">Select Video File</label>
+                    <input class="form-control" type="file" id="videoInput" name="video" accept=".mp4,.avi,.mov" required>
+                </div>
+                <button type="submit" class="btn btn-primary-sky w-100" id="videoSubmitBtn">
+                    <i class="bi bi-play-circle me-1"></i> Process Video
+                </button>
+            </form>
+
+            <div id="videoProcessingAlert" class="alert alert-info d-none mt-3 small mb-0">
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Processing video frames and extracting hand landmarks... Please wait.
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card-modern p-4 h-100">
+            <h5 class="fw-bold mb-3">Video Analysis Results</h5>
+            {% if result %}
+                <div class="row g-3 mb-3">
+                    <div class="col-sm-4">
+                        <div class="p-3 bg-light rounded-3 border text-center">
+                            <div class="small text-muted">Total Frames</div>
+                            <div class="fs-5 fw-bold">{{ result.total_frames }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="p-3 bg-light rounded-3 border text-center">
+                            <div class="small text-muted">Sampled Frames</div>
+                            <div class="fs-5 fw-bold">{{ result.processed_frames }}</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="p-3 bg-light rounded-3 border text-center">
+                            <div class="small text-muted">Frames with Hand</div>
+                            <div class="fs-5 fw-bold">{{ result.hand_frames }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="small text-muted fw-semibold mb-1">Generated Text</div>
+                    <div class="sentence-box">{{ result.generated_sentence or 'No signs recognized in video.' }}</div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="small text-muted fw-semibold mb-1">Recognized Sign Sequence</div>
+                    {% if result.recognized_signs %}
+                        <div class="d-flex flex-wrap gap-1">
+                            {% for s in result.recognized_signs %}
+                                <span class="badge-sky">{{ s }}</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted small mb-0">No stabilized signs were detected.</p>
+                    {% endif %}
+                </div>
+
+                <video src="{{ result.video_url }}" controls class="w-100 rounded-3 border" style="max-height: 280px;"></video>
+            {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-film fs-1 d-block mb-2 text-info"></i>
+                    <p class="mb-0 small">Upload a video on the left to detect hand gestures frame by frame.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.getElementById('videoUploadForm')?.addEventListener('submit', function () {
+    document.getElementById('videoProcessingAlert')?.classList.remove('d-none');
+    const btn = document.getElementById('videoSubmitBtn');
+    if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Processing...';
+    }
+});
+</script>
+{% endblock %}

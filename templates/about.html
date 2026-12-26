@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}About Project{% endblock %}
+{% block page_heading %}About Project{% endblock %}
+
+{% block public_content %}{{ self.content() }}{% endblock %}
+{% block content %}
+{% if not current_user %}
+<div class="container py-5">
+    <div class="mb-4">
+        <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Back to Login
+        </a>
+    </div>
+{% endif %}
+
+<div class="card-modern p-4 mb-4">
+    <h4 class="fw-bold mb-2">SignVision AI — Sign Language Detection System</h4>
+    <p class="text-muted mb-0">
+        A full-stack computer vision and machine learning web application built with Python, Flask, OpenCV,
+        MediaPipe HandLandmarker, and Scikit-learn to translate American Sign Language (ASL) gestures into readable English text.
+    </p>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card-modern p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="bi bi-diagram-3 me-2 text-primary"></i>System Architecture</h5>
+            <ul class="small text-muted mb-0">
+                <li class="mb-2"><strong>Hand Tracking:</strong> MediaPipe HandLandmarker extracts 21 3D hand landmarks (x, y, z) per frame.</li>
+                <li class="mb-2"><strong>Feature Normalization:</strong> Coordinates are translated relative to the wrist (landmark 0) and scale-normalized into a 63-D invariant vector.</li>
+                <li class="mb-2"><strong>ML Classification:</strong> StandardScaler + RandomForestClassifier trained on labeled ASL landmark samples.</li>
+                <li class="mb-2"><strong>Stabilization & Text:</strong> Multi-frame stabilization prevents duplicate letters during live webcam streaming.</li>
+                <li><strong>Security & Storage:</strong> PBKDF2 password hashing, CSRF protection, session auth, and JSON persistence.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card-modern p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="bi bi-bar-chart-line me-2 text-primary"></i>Model & Dataset Info</h5>
+            {% if model_loaded %}
+                <ul class="small text-muted mb-3">
+                    <li class="mb-1"><strong>Status:</strong> Trained & Active</li>
+                    <li class="mb-1"><strong>Test Accuracy:</strong> {{ (model_metadata.accuracy * 100)|round(2) if model_metadata.accuracy else 'N/A' }}%</li>
+                    <li class="mb-1"><strong>Training Dataset Size:</strong> {{ model_metadata.num_samples }} samples</li>
+                    <li class="mb-1"><strong>Supported Classes ({{ model_metadata.num_classes }}):</strong> {{ supported_classes|join(', ') }}</li>
+                    <li><strong>Last Trained:</strong> {{ model_metadata.trained_at }}</li>
+                </ul>
+            {% else %}
+                <p class="small text-warning">The model has not been trained yet. Run <code>python models/train_model.py</code>.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if not current_user %}
+</div>
+{% endif %}
+{% endblock %}
